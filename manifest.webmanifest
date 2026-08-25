@@ -1,0 +1,10 @@
+{
+  "name":"WE Memory Lab",
+  "short_name":"WE Lab",
+  "start_url":"./",
+  "display":"standalone",
+  "background_color":"#f6f5fb",
+  "theme_color":"#6f5bd3",
+  "description":"离线 WE 模版默写、范文理解和 20 分钟限时练习",
+  "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

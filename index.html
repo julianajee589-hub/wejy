@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#6f5bd3">
+  <meta name="description" content="WE Memory Lab - 模版记忆、范文理解、20分钟限时默写">
+  <title>WE Memory Lab</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="icon.svg" alt="WE Memory Lab 图标">
+    <div><b>WE Memory Lab</b><span>Template → Understand → 20-min Recall</span></div>
+  </div>
+  <nav class="tabs" aria-label="主要模块">
+    <button data-page="template" class="active"><span>1</span>模版默写</button>
+    <button data-page="understand"><span>2</span>范文理解</button>
+    <button data-page="timed"><span>3</span>20分钟练习</button>
+  </nav>
+</header>
+
+<main>
+  <section id="template" class="page active">
+    <div class="hero small">
+      <div>
+        <p class="eyebrow">MODULE 01 · TEMPLATE RECALL</p>
+        <h1>3 个模版，闭卷默写</h1>
+        <p>只练真正需要自动化的固定结构。题目相关内容统一写成【】，不要求背具体内容。</p>
+      </div>
+      <div class="hero-badge"><strong>3</strong><span>结构模版</span></div>
+    </div>
+
+    <div class="panel control-panel">
+      <div class="control-row">
+        <label>选择模版
+          <select id="templateType"></select>
+        </label>
+        <label>倒计时
+          <div class="time-input"><input id="templateMinutes" type="number" min="1" max="60" value="8"><span>分钟</span></div>
+        </label>
+        <button class="primary" id="templateStartBtn" onclick="startTemplateTimer()">开始计时</button>
+        <button onclick="resetTemplatePractice()">重新开始</button>
+      </div>
+      <div class="timer-strip">
+        <div><span>剩余时间</span><strong id="templateTimer">08:00</strong></div>
+        <div><span>当前字数</span><strong id="templateWordCount">0</strong></div>
+        <div><span>状态</span><strong id="templateStatus">未开始</strong></div>
+      </div>
+    </div>
+
+    <div class="workspace two-col">
+      <div class="panel writing-panel">
+        <div class="panel-title"><div><p class="eyebrow">ACTIVE RECALL</p><h2>默写区</h2></div><button class="mini" onclick="insertBlank('templateInput')">插入【】</button></div>
+        <textarea id="templateInput" class="main-textarea" spellcheck="false" placeholder="点击“开始计时”后闭卷默写。所有随题目变化的内容都可以直接写成【】。"></textarea>
+        <div class="actions sticky"><button class="primary" onclick="checkTemplate()">完成并批改</button><button onclick="showTemplateAnswer()">查看标准模版</button></div>
+      </div>
+      <div class="panel result-panel">
+        <div class="panel-title"><div><p class="eyebrow">FEEDBACK</p><h2>批改结果</h2></div></div>
+        <div id="templateResult" class="empty-state">完成默写后，这里会显示固定结构准确率、【】数量是否一致，以及主要漏写内容。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="understand" class="page">
+    <div class="hero small">
+      <div>
+        <p class="eyebrow">MODULE 02 · UNDERSTAND BEFORE MEMORISING</p>
+        <h1>先理解范文，再记忆</h1>
+        <p>【非模版内容】保持括号并高亮。你可以为每道题分别记录“理解笔记”和“记忆笔记”。</p>
+      </div>
+      <div class="hero-badge"><strong id="understandCount">0</strong><span>道题</span></div>
+    </div>
+
+    <div class="panel question-toolbar">
+      <div class="search-wrap"><input id="understandSearch" placeholder="搜索题号、中文标题、英文标题或题目……"></div>
+      <select id="understandQuestion"></select>
+      <button onclick="jumpQuestion(-1,'understand')">← 上一题</button>
+      <button onclick="jumpQuestion(1,'understand')">下一题 →</button>
+      <button class="ghost" onclick="exportData()">导出备份</button>
+      <label class="filebtn">导入备份<input type="file" accept="application/json" onchange="importData(event)"></label>
+    </div>
+
+    <div id="understandContent"></div>
+  </section>
+
+  <section id="timed" class="page">
+    <div class="hero small timed-hero">
+      <div>
+        <p class="eyebrow">MODULE 03 · EXAM-LIKE RECALL</p>
+        <h1>20 分钟，闭卷默写整篇范文</h1>
+        <p>先看题目，再开始计时。计时开始后不显示范文与笔记；提交后再与标准范文逐词核对。</p>
+      </div>
+      <div class="hero-badge"><strong>20</strong><span>分钟</span></div>
+    </div>
+
+    <div class="panel question-toolbar">
+      <select id="timedQuestion"></select>
+      <button onclick="jumpQuestion(-1,'timed')">← 上一题</button>
+      <button onclick="jumpQuestion(1,'timed')">下一题 →</button>
+      <button onclick="pickRandomTimed()">随机一题</button>
+    </div>
+
+    <div id="timedQuestionCard" class="panel prompt-card"></div>
+
+    <div class="panel timed-practice">
+      <div class="exam-head">
+        <div class="timer-big"><span>剩余时间</span><strong id="timedTimer">20:00</strong></div>
+        <div class="exam-stat"><span>字数</span><strong id="timedWordCount">0</strong></div>
+        <div class="exam-stat"><span>状态</span><strong id="timedStatus">未开始</strong></div>
+        <button class="primary" id="timedStartBtn" onclick="startTimedPractice()">开始 20 分钟</button>
+        <button onclick="resetTimedPractice()">重置</button>
+      </div>
+      <textarea id="timedInput" class="exam-textarea" spellcheck="false" disabled placeholder="点击“开始 20 分钟”后开始默写完整范文。"></textarea>
+      <div class="actions"><button class="primary" id="timedSubmitBtn" onclick="submitTimedPractice()" disabled>提交并批改</button></div>
+    </div>
+
+    <div id="timedResult" class="panel result-panel hidden"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
